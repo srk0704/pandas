@@ -234,6 +234,24 @@ class TestTableSchemaType:
 
 
 class TestTableOrient:
+    @pytest.mark.parametrize("columns", [[None], ["a", np.nan], [pd.NA, "b"], [pd.NaT]])
+    @pytest.mark.parametrize("index", [True, False])
+    def test_table_missing_column_labels(self, columns, index):
+        df = pd.DataFrame([[1.0] * len(columns)], columns=columns)
+        with pytest.raises(ValueError, match="Missing labels are not supported"):
+            df.to_json(orient="table", index=index)
+
+    @pytest.mark.parametrize("name", [np.nan, pd.NA, pd.NaT])
+    def test_table_missing_series_name(self, name):
+        ser = pd.Series([1.0], name=name)
+        with pytest.raises(ValueError, match="Missing labels are not supported"):
+            ser.to_json(orient="table")
+
+    def test_table_missing_values_with_string_labels(self):
+        df = pd.DataFrame({"None": [1.0, np.nan], "values": [np.nan, 2.0]})
+        result = pd.read_json(StringIO(df.to_json(orient="table")), orient="table")
+        tm.assert_frame_equal(result, df)
+
     def test_build_series(self):
         s = pd.Series([1, 2], name="a")
         s.index.name = "id"

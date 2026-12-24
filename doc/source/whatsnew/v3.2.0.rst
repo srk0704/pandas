@@ -566,6 +566,7 @@ I/O
 - Fixed a segfault in :func:`read_csv` with the C engine when looking up the ``read`` method of a file-like object raises (:issue:`49756`)
 - Fixed a segfault in :meth:`DataFrame.to_json` and :meth:`Series.to_json` with ``date_format="iso"`` when datetime conversion raises an exception (:issue:`69461`)
 - Fixed a segfault in :meth:`DataFrame.to_json` when getting a column's values raises (:issue:`49756`)
+- :meth:`DataFrame.to_json` and :meth:`Series.to_json` now raise ``ValueError`` with ``orient="table"`` when missing column labels or Series names would cause data loss on readback. An unnamed Series still uses ``"values"``.
 
 Period
 ^^^^^^

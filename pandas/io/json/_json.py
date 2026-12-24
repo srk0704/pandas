@@ -441,6 +441,14 @@ class JSONTableWriter(FrameWriter):
                 "orient='table' is not supported for MultiIndex columns"
             )
 
+        # Missing labels can produce different field names in the schema
+        # and the records, silently discarding values on readback.
+        if obj.columns.hasnans:
+            raise ValueError(
+                "Missing labels are not supported for orient='table'. "
+                "Rename the affected columns or Series before exporting."
+            )
+
         # TODO: Do this timedelta properly in objToJSON.c See GH #15137
         if ((obj.ndim == 1) and (obj.name in set(obj.index.names))) or len(
             obj.columns.intersection(obj.index.names)
